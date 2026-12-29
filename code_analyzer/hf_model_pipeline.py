@@ -24,7 +24,7 @@ class HFModelPipeline:
                  local_model_path: str,
                  *,
                  task: PipelineTasks = "text-generation",
-                 do_sample: bool = True,
+                 do_sample: bool = False,
                  temperature: float = 0.7,
                  top_p: float = 0.9,
                  top_k: int = 40,
@@ -39,7 +39,7 @@ class HFModelPipeline:
         task : PipelineTasks, optional
             The task to perform with the model. Default is "text-generation".
         do_sample : bool, optional
-            Whether to enable sampling. Defaults to True.
+            Whether to enable sampling. Defaults to False.
         temperature : float, optional
             The temperature for sampling. Defaults to 0.7.
         top_p : float, optional
@@ -68,7 +68,7 @@ class HFModelPipeline:
                            prompt: str,
                            *,
                            return_full_text: bool = False,
-                           max_new_tokens: int = 8192,
+                           max_new_tokens: int = 1024,
                            **gen_overrides,
                            ) -> str:
         """Generate a response from the model for a given prompt.
@@ -79,7 +79,7 @@ class HFModelPipeline:
         return_full_text : bool, optional
             Whether to return the full text (prompt + completion) from the pipeline. Defaults to False.
         max_new_tokens : int, optional
-            Maximum number of new tokens to generate for this call. Defaults to 8192 (gemma3 1b it default max_length).
+            Maximum number of new tokens to generate for this call. Defaults to 1024.
         gen_overrides : dict, optional
             Additional generation parameters to override the stored defaults for this call (e.g., temperature=0.8).
         Returns
@@ -92,12 +92,15 @@ class HFModelPipeline:
         params.update(gen_overrides)
 
         outputs = self._generator(
-            prompt,
+            [{"role": "user", "content": prompt}],
             return_full_text=return_full_text,
             max_new_tokens=max_new_tokens,
             **params,
         )
-        return outputs[0]["generated_text"]
+        result = outputs[0]["generated_text"]
+        if isinstance(result, list):
+            return "\n".join(f"[{m['role']}]: {m['content']}" for m in result)
+        return result
 
     def __load_tokenizer(self) -> None:
         """Load the tokenizer from the local path."""
@@ -146,12 +149,8 @@ class HFModelPipeline:
             model=self._model,
             tokenizer=self._tokenizer,
         )
-        # Set generation parameters
-        self._gen_kwargs = dict(
-            do_sample=do_sample,
-            temperature=temperature,
-            top_p=top_p,
-            top_k=top_k,
-            padding=padding,
-            truncation=truncation,
-        )
+        # Set generation parameters; sampling params are omitted when do_sample=False
+        # to avoid spurious warnings from some transformers versions.
+        self._gen_kwargs = dict(do_sample=do_sample, padding=padding, truncation=truncation)
+        if do_sample:
+            self._gen_kwargs.update(temperature=temperature, top_p=top_p, top_k=top_k)

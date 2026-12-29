@@ -92,6 +92,9 @@ Then run:
 .venv/bin/python -m pytest Tests/ -v
 ```
 
+> **Why not declare deps in `pyproject.toml`?**
+> The project uses Docker as its primary runtime environment, so runtime dependencies live in `requirements.txt` and are installed during the image build. Moving them into `pyproject.toml` `dependencies` would let `pip install -e .` handle the venv automatically, but that change is intentionally left out of scope for this small-scale project.
+
 ## Limitations and next steps
 
 Small local models are fast and private but limited: findings can be imprecise, and reported line numbers are not always accurate. Next steps:

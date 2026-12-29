@@ -18,19 +18,17 @@ SUPPORTED_FILES_TO_LANGUAGES = {".c": "c", # language names should correspond to
 
 DEFAULT_MAX_CHARS_PER_CHUNK = 8000  # this limit should be safe for gemma-3.1b-it with max_length of 8192 tokens, could be overridden by command line argument
 
-PROMPT = """
-<start_of_turn>user
-You are a C/C++ security expert. Follow these steps:
+PROMPT = """You are a C/C++ security expert. Follow these steps:
 1. Identify all vulnerabilities in the provided, numbered code.
 2. Reply using exactly this template (one per vulnerability):
 vulnerability at line <line number>: <desc>; fix suggestion: <fix>
+If there are no vulnerabilities, reply exactly "No vulnerabilities found."
 No extra text or commentary.
 
 Now analyze this code (header context may be repeated across chunks):
 <<CODE>>
 {code}
 <<END CODE>>
-<end_of_turn><start_of_turn>model
 """
 DEFAULT_MODEL_ID = "google/gemma-3-1b-it"
 

@@ -30,34 +30,21 @@ code_analyzer/
 docker build -t code-analyzer:dev .
 ```
 
-### 2. (Optional) Pre-download the model
+### 2. Analyze a file
 
-The model is not bundled in the image, to keep it small and because Gemma requires accepting its license on Hugging Face. Set a Hugging Face **read** token for an account that has been granted access to `google/gemma-3-1b-it`.
-
-Use a Docker volume so the model is downloaded only once:
+Export your Hugging Face token first (needs read access to `google/gemma-3-1b-it`):
 
 ```bash
-docker volume create code-analyzer-hf
-
-docker run --rm \
-  --entrypoint python \
-  -v code-analyzer-hf:/opt/hf_cache \
-  -e HF_HOME=/opt/hf_cache \
-  -e HF_TOKEN="<your-hf-read-token>" \
-  code-analyzer:dev -m code_analyzer.install_hook
+export HF_TOKEN="<your-hf-read-token>"
 ```
 
-### 3. Analyze a file
+Then run:
 
 ```bash
-docker run --rm \
-  -v "$(pwd)":/workspace \
-  -v code-analyzer-hf:/opt/hf_cache \
-  -e HF_HOME=/opt/hf_cache \
-  code-analyzer:dev /workspace/your_file.c
+docker run --rm -v "$(pwd)":/workspace -e HF_TOKEN code-analyzer:dev /workspace/your_file.c
 ```
 
-The first `-v` mounts your current directory at `/workspace` inside the container. If you skipped step 2, pass `-e HF_TOKEN="<your-hf-read-token>"` instead and the model is downloaded on the first run.
+The `-v` flag mounts your current directory at `/workspace` inside the container. On the first run the model is downloaded into `./models` in your current directory and reused on every subsequent run.
 
 Sample files to try are in `Tests/`.
 

@@ -185,4 +185,5 @@ fabric.properties
 # .idea
 
 # model files
-models/.idea/
+models/
+.idea/

@@ -39,7 +39,7 @@ class HFModelPipeline:
         task : PipelineTasks, optional
             The task to perform with the model. Default is "text-generation".
         do_sample : bool, optional
-            Whether to enable sampling. Defaults to True.
+            Whether to enable sampling. Defaults to False.
         temperature : float, optional
             The temperature for sampling. Defaults to 0.7.
         top_p : float, optional
@@ -79,7 +79,7 @@ class HFModelPipeline:
         return_full_text : bool, optional
             Whether to return the full text (prompt + completion) from the pipeline. Defaults to False.
         max_new_tokens : int, optional
-            Maximum number of new tokens to generate for this call. Defaults to 8192 (gemma3 1b it default max_length).
+            Maximum number of new tokens to generate for this call. Defaults to 1024.
         gen_overrides : dict, optional
             Additional generation parameters to override the stored defaults for this call (e.g., temperature=0.8).
         Returns

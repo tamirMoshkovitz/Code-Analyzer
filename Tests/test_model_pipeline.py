@@ -22,10 +22,11 @@ def test_pipeline_receives_chat_messages():
     assert args[0][0] == {"role": "user", "content": "analyze this code"}
 
 
-def test_no_sampling_params_when_do_sample_false():
-    instance, gen = _make_pipeline(do_sample=False)
+def test_sampling_is_off_by_default():
+    instance, gen = _make_pipeline()
     instance.get_model_response("analyze this code")
     _, kwargs = gen.call_args
+    assert kwargs["do_sample"] is False
     assert "temperature" not in kwargs
     assert "top_p" not in kwargs
     assert "top_k" not in kwargs

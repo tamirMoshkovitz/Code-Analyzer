@@ -76,6 +76,22 @@ Sample files to try are in `Tests/`.
 
 Run `docker run --rm code-analyzer:dev --help` for the full list.
 
+## Running tests
+
+The tests require a virtual environment with the exact `tree-sitter==0.20.4` pin from `requirements.txt`; the system Python won't work if it has a newer version installed.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install tree-sitter==0.20.4 tree-sitter-languages==1.10.2 transformers huggingface-hub pytest
+.venv/bin/pip install -e .
+```
+
+Then run:
+
+```bash
+.venv/bin/python -m pytest Tests/ -v
+```
+
 ## Limitations and next steps
 
 Small local models are fast and private but limited: findings can be imprecise, and reported line numbers are not always accurate. Next steps:

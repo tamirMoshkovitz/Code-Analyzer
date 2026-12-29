@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "CLI for analyzing code"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "You" }]
+authors = [{ name = "Tamir Moshkovitz" }]
 dependencies = []  # for now all requirements will be in the docker image
 
 [project.optional-dependencies]

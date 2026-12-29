@@ -65,7 +65,7 @@ def _parse_arguments() -> argparse.Namespace:
                         help="Prompt template to use for the model, should contain {code} placeholder, use --debug to see the full prompt")
     parser.add_argument("--treat-h-as-c", action="store_true", default=False,
                         help="Treat .h files as C code, default is False - .h files are treated as C++")
-    parser.add_argument("--no-header-context", action="store_false", default=True, help="Do not add code header context to each code chunk for better model understanding")
+    parser.add_argument("--no-header-context", action="store_true", default=False, help="Do not add code header context to each code chunk for better model understanding")
     parser.add_argument("--debug", action="store_true", default=False, help="Enable debug output")
     return parser.parse_args()
 

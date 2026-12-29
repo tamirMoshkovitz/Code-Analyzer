@@ -8,7 +8,7 @@ Default model: [google/gemma-3-1b-it](https://huggingface.co/google/gemma-3-1b-i
 
 1. **Parse.** The source file is parsed into a syntax tree with [Tree-sitter](https://tree-sitter.github.io/).
 2. **Chunk.** The code is split into chunks at syntactic boundaries (for example, never in the middle of a function), each under a configurable size limit.
-3. **Add context.** The file's header lines (includes, declarations, class definitions) are prepended to every chunk, so the model sees the declarations the code depends on.
+3. **Add context.** The header lines at the top of the file (includes, declarations, class definitions), up to the first blank line, are prepended to every chunk so the model sees the declarations the code depends on.
 4. **Analyze.** Each chunk is sent to the local model with a configurable prompt, and the findings are printed per chunk.
 
 The project is split into small modules: model downloading, the model pipeline, the syntax-tree chunk parser, and the CLI. This makes it straightforward to swap the model, change the prompt, or add more languages.
@@ -75,6 +75,25 @@ Sample files to try are in `Tests/`.
 | `--debug` | Print debug output, including the full prompt |
 
 Run `docker run --rm code-analyzer:dev --help` for the full list.
+
+## Running tests
+
+The tests require a virtual environment with the exact `tree-sitter==0.20.4` pin from `requirements.txt`; the system Python won't work if it has a newer version installed.
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install tree-sitter==0.20.4 tree-sitter-languages==1.10.2 transformers huggingface-hub pytest
+.venv/bin/pip install -e .
+```
+
+Then run:
+
+```bash
+.venv/bin/python -m pytest Tests/ -v
+```
+
+> **Why not declare deps in `pyproject.toml`?**
+> The project uses Docker as its primary runtime environment, so runtime dependencies live in `requirements.txt` and are installed during the image build. Moving them into `pyproject.toml` `dependencies` would let `pip install -e .` handle the venv automatically, but that change is intentionally left out of scope for this small-scale project.
 
 ## Limitations and next steps
 
